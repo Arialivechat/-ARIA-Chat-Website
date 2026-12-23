@@ -242,4 +242,139 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
 }
 </script>
 </body>
-</html>
+</html><!-- ARIA CHAT: افزونه اشتراک‌گذاری، شمارنده دانلود و چت تعاملی -->
+<style>
+  .aria-extra-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .aria-extra-actions .btn{width:100%;cursor:pointer}
+  .aria-download-count{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(37,216,232,.07);display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .aria-download-count small{display:block;color:var(--muted);font-size:12px}
+  .aria-download-count strong{font-size:22px;color:var(--accent);direction:ltr;unicode-bidi:isolate}
+  .aria-chat-form{display:flex;gap:7px;margin-top:14px;padding:7px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(4,17,29,.92)}
+  .aria-chat-form input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#fff;padding:7px 8px;font:inherit;font-size:12px}
+  .aria-chat-form input::placeholder{color:#91a9b8}
+  .aria-chat-form button{border:0;border-radius:12px;background:linear-gradient(120deg,#0aa9bd,#286bd2);color:white;padding:8px 13px;font-size:13px;font-weight:800;cursor:pointer}
+  .aria-chat-log{max-height:180px;overflow:auto;scrollbar-width:thin;padding-inline:2px}
+  .aria-chat-log .bubble{overflow-wrap:anywhere}
+  @media(max-width:560px){.aria-extra-actions{grid-template-columns:1fr}.aria-download-count{align-items:flex-start}}
+</style>
+
+<script>
+(function(){
+  const APK_URL="https://github.com/Arialivechat/arialivechat.github.io/releases/download/v1.0.21/aria-chat-1.0.21.apk";
+  const SITE_URL="https://arialivechat.github.io/";
+
+  // 1) دکمه اشتراک‌گذاری و شمارنده دانلود را به کارت دانلود اضافه کن
+  const downloadCard=document.querySelector(".download-card");
+  if(downloadCard && !document.getElementById("ariaShareBtn")){
+    const actions=document.createElement("div");
+    actions.className="aria-extra-actions";
+    actions.innerHTML=
+      '<button type="button" class="btn secondary" id="ariaShareBtn">🔗 اشتراک‌گذاری سایت</button>'+
+      '<button type="button" class="btn secondary" id="ariaCopySiteBtn">📋 کپی لینک سایت</button>';
+    const copyBtn=document.getElementById("copyBtn");
+    if(copyBtn) copyBtn.insertAdjacentElement("afterend",actions);
+    else downloadCard.appendChild(actions);
+
+    const count=document.createElement("div");
+    count.className="aria-download-count";
+    count.innerHTML='<div><b>📊 تعداد دانلودهای APK</b><small id="ariaCountNote">آمار رسمی انتشار GitHub</small></div><strong id="ariaDownloadCount">—</strong>';
+    actions.insertAdjacentElement("afterend",count);
+
+    document.getElementById("ariaShareBtn").addEventListener("click",async()=>{
+      try{
+        if(navigator.share){
+          await navigator.share({title:"ARIA Chat",text:"با آریا چت همراه شو!",url:SITE_URL});
+        }else{
+          await navigator.clipboard.writeText(SITE_URL);
+          if(typeof showToast==="function") showToast("لینک سایت کپی شد.");
+          else alert("لینک سایت کپی شد.");
+        }
+      }catch(e){
+        if(e && e.name!=="AbortError"){
+          try{await navigator.clipboard.writeText(SITE_URL);alert("لینک سایت کپی شد.");}
+          catch(_){alert("لینک سایت: "+SITE_URL);}
+        }
+      }
+    });
+    document.getElementById("ariaCopySiteBtn").addEventListener("click",async()=>{
+      try{await navigator.clipboard.writeText(SITE_URL);if(typeof showToast==="function")showToast("لینک سایت کپی شد.");else alert("لینک سایت کپی شد.");}
+      catch(e){alert("لینک سایت: "+SITE_URL);}
+    });
+
+    // شمارنده از آمار رسمی GitHub Release خوانده می‌شود؛ عدد ساختگی نمایش داده نمی‌شود.
+    fetch("https://api.github.com/repos/Arialivechat/arialivechat.github.io/releases/tags/v1.0.21",{
+      headers:{Accept:"application/vnd.github+json"}
+    }).then(r=>{
+      if(!r.ok) throw new Error("GitHub API unavailable");
+      return r.json();
+    }).then(data=>{
+      const apk=(data.assets||[]).find(a=>a.name==="aria-chat-1.0.21.apk");
+      if(!apk) throw new Error("APK asset not found");
+      document.getElementById("ariaDownloadCount").textContent=
+        new Intl.NumberFormat().format(apk.download_count);
+      document.getElementById("ariaCountNote").textContent=
+        "دانلودهای ثبت‌شده برای فایل نسخه 1.0.21 در GitHub";
+    }).catch(()=>{
+      document.getElementById("ariaDownloadCount").textContent="—";
+      document.getElementById("ariaCountNote").textContent="فعلاً دریافت آمار ممکن نیست؛ بعداً دوباره تلاش کنید.";
+    });
+  }
+
+  // 2) کادر پیش‌نمایش را به چت نمایشی قابل نوشتن تبدیل کن
+  const oldInput=document.querySelector(".fake-input");
+  if(oldInput && !document.getElementById("ariaDemoForm")){
+    const phoneScreen=oldInput.closest(".phone-screen");
+    const log=document.createElement("div");
+    log.className="aria-chat-log";
+    log.id="ariaDemoLog";
+    // پیام‌های نمایشی قبلی حفظ می‌شوند و پیام‌های جدید هم داخل همین بخش قرار می‌گیرند.
+    const bubbles=phoneScreen.querySelectorAll(".bubble");
+    if(bubbles.length){
+      const first=bubbles[0];
+      first.parentNode.insertBefore(log,first);
+      bubbles.forEach(b=>log.appendChild(b));
+    }
+    const form=document.createElement("form");
+    form.className="aria-chat-form";
+    form.id="ariaDemoForm";
+    form.innerHTML=
+      '<input id="ariaDemoMessage" type="text" maxlength="300" autocomplete="off" placeholder="پیام خود را بنویسید…" aria-label="پیام خود را بنویسید">'+
+      '<button type="submit" aria-label="ارسال پیام">➤</button>';
+    oldInput.replaceWith(form);
+
+    form.addEventListener("submit",event=>{
+      event.preventDefault();
+      const input=document.getElementById("ariaDemoMessage");
+      const value=input.value.trim();
+      if(!value) return;
+
+      const userBubble=document.createElement("div");
+      userBubble.className="bubble me";
+      userBubble.textContent=value;
+      log.appendChild(userBubble);
+      input.value="";
+      log.scrollTop=log.scrollHeight;
+
+      window.setTimeout(()=>{
+        const reply=document.createElement("div");
+        reply.className="bubble";
+        const lang=(document.getElementById("language")||{}).value||"fa";
+        const replies={
+          fa:"پیامت رسید! این فقط یک پیش‌نمایش نمایشی از آریا چت است 😊",
+          prs:"پیام شما رسید! این فقط یک پیش‌نمایش نمایشی آریا چت است 😊",
+          en:"Message received! This is only an interactive ARIA Chat demo 😊",
+          ar:"وصلت رسالتك! هذه مجرد معاينة تفاعلية لآريا شات 😊",
+          ru:"Сообщение получено! Это только демонстрация ARIA Chat 😊",
+          ur:"آپ کا پیغام موصول ہوا! یہ صرف ARIA Chat کا ڈیمو ہے 😊",
+          fr:"Message reçu ! Ceci est seulement une démo interactive 😊",
+          hi:"आपका संदेश मिल गया! यह केवल ARIA Chat का डेमो है 😊"
+        };
+        reply.textContent=replies[lang]||replies.fa;
+        log.appendChild(reply);
+        log.scrollTop=log.scrollHeight;
+      },650);
+    });
+  }
+})();
+</script>
+<!-- پایان افزونه ARIA CHAT -->
