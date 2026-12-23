@@ -496,7 +496,16 @@ body.light .aria-world{opacity:.55}
 <!-- پایان افزونه طراحی ترکیبی ARIA CHAT -->
 
 <style>
+<style>
 a[href*="github.com"] {
-  display: none !important;
+  display: revert !important;
 }
 </style>
+
+<script>
+document.querySelectorAll("footer a").forEach(link => {
+  if (link.textContent.trim().toLowerCase() === "github") {
+    link.style.display = "none";
+  }
+});
+</script>
