@@ -377,4 +377,126 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
   }
 })();
 </script>
-<!-- پایان افزونه ARIA CHAT -->
+<!-- پایان افزونه ARIA CHAT --><!-- ARIA CHAT PREMIUM HYBRID DESIGN ADD-ON: futuristic + luxury + social -->
+<style>
+/* هویت بصری ترکیبی: فضایی، لوکس و اجتماعی */
+:root{
+  --aria-gold:#e9c879;
+  --aria-violet:#8c78ff;
+  --aria-mint:#63e8c2;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:
+    radial-gradient(circle at 12% 18%,rgba(140,120,255,.10),transparent 25%),
+    radial-gradient(circle at 88% 55%,rgba(233,200,121,.07),transparent 23%);
+}
+.brand-logo{filter:drop-shadow(0 0 10px rgba(37,216,232,.35)) drop-shadow(0 0 18px rgba(140,120,255,.16))}
+.btn.primary{background:linear-gradient(115deg,#5ce5e4 0%,#6aa8ff 48%,#a38aff 100%);box-shadow:0 12px 32px rgba(63,164,255,.22)}
+.card,.download-card,.news-card,.room,.webbox,details{
+  backdrop-filter:blur(16px);
+  transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease;
+}
+.card:hover,.news-card:hover,.room:hover{
+  border-color:rgba(233,200,121,.42);
+  box-shadow:0 20px 55px rgba(25,145,190,.13),0 0 24px rgba(140,120,255,.08);
+}
+section .section-head h2{letter-spacing:-.4px}
+section .section-head .eyebrow{box-shadow:0 0 22px rgba(37,216,232,.08)}
+.download-card{position:relative;overflow:hidden}
+.download-card:after{
+  content:"";position:absolute;width:190px;height:190px;left:-85px;top:-95px;
+  border-radius:50%;border:1px solid rgba(233,200,121,.25);
+  box-shadow:0 0 0 18px rgba(233,200,121,.025),0 0 0 38px rgba(140,120,255,.025);
+  pointer-events:none
+}
+/* کره زمین نورانی در پشت گوشی */
+.aria-world{
+  position:absolute;width:min(310px,78vw);aspect-ratio:1;border-radius:50%;
+  left:50%;top:50%;transform:translate(-50%,-50%);
+  background:
+   radial-gradient(ellipse at 32% 28%,rgba(255,255,255,.85),transparent 3%),
+   radial-gradient(ellipse at 35% 35%,rgba(75,222,239,.95),transparent 23%),
+   radial-gradient(ellipse at 65% 62%,rgba(93,115,255,.9),transparent 33%),
+   radial-gradient(circle at 50% 50%,#123c65 0%,#091d39 57%,#050e20 72%);
+  border:1px solid rgba(111,224,255,.55);
+  box-shadow:inset -22px -18px 38px rgba(0,0,0,.62),inset 12px 8px 28px rgba(111,224,255,.22),0 0 35px rgba(37,216,232,.32),0 0 95px rgba(88,113,255,.22);
+  opacity:.88;pointer-events:none;animation:ariaWorldFloat 8s ease-in-out infinite;
+}
+.aria-world:before,.aria-world:after{
+  content:"";position:absolute;inset:9%;border-radius:50%;border:1px solid rgba(112,225,255,.3);
+}
+.aria-world:before{transform:rotate(-25deg) scaleX(.42);box-shadow:0 0 18px rgba(37,216,232,.12)}
+.aria-world:after{inset:23% -8%;transform:rotate(-24deg);border-color:rgba(233,200,121,.4);border-left-color:transparent;border-right-color:transparent}
+.aria-world-grid{
+  position:absolute;inset:0;border-radius:50%;
+  background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(111,224,255,.10) 28px 29px);
+  mask-image:radial-gradient(circle,#000 58%,transparent 73%);
+}
+.aria-orbit{
+  position:absolute;width:125%;height:34%;left:-12.5%;top:33%;
+  border:1px solid rgba(233,200,121,.65);border-radius:50%;transform:rotate(-27deg);
+  box-shadow:0 0 13px rgba(233,200,121,.16)
+}
+.aria-orbit:after{
+  content:"";position:absolute;width:9px;height:9px;right:13%;top:9%;
+  border-radius:50%;background:#ffe5a0;box-shadow:0 0 13px #ffe5a0,0 0 26px #e9c879
+}
+.visual{isolation:isolate}
+.visual>.orb{z-index:-1}
+.aria-world{z-index:-1}
+.phone{z-index:2;backdrop-filter:blur(8px);border-color:rgba(122,225,255,.42);box-shadow:0 35px 90px rgba(0,0,0,.48),0 0 35px rgba(37,216,232,.14)}
+.floating-tag{z-index:3}
+.aria-social-chip{
+ position:absolute;z-index:4;padding:8px 12px;border:1px solid rgba(150,220,245,.25);
+ background:rgba(9,28,47,.78);color:#eafaff;border-radius:14px;
+ box-shadow:0 12px 35px rgba(0,0,0,.24);backdrop-filter:blur(15px);
+ font-size:11px;font-weight:700;animation:ariaChipFloat 5s ease-in-out infinite
+}
+.aria-social-chip.one{left:0;top:23%;color:#78e8d0}
+.aria-social-chip.two{right:0;bottom:22%;color:#f2d58f;animation-delay:-2.2s}
+.aria-social-chip.three{right:4%;top:8%;color:#b9aaff;animation-delay:-1s}
+@keyframes ariaWorldFloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes ariaChipFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+body.light .aria-social-chip{background:rgba(255,255,255,.86);color:#17334b;border-color:rgba(30,90,120,.18)}
+body.light .aria-world{opacity:.55}
+@media(max-width:850px){
+ .aria-world{width:min(270px,75vw)}
+ .aria-social-chip{font-size:10px;padding:7px 9px}
+ .aria-social-chip.one{left:-3%;top:18%}
+ .aria-social-chip.two{right:-2%;bottom:16%}
+}
+@media(prefers-reduced-motion:reduce){
+ .aria-world,.aria-social-chip{animation:none!important}
+}
+</style>
+<script>
+(function(){
+  const visual=document.querySelector(".hero .visual");
+  if(visual && !visual.querySelector(".aria-world")){
+    const globe=document.createElement("div");
+    globe.className="aria-world";
+    globe.setAttribute("aria-hidden","true");
+    globe.innerHTML='<div class="aria-world-grid"></div><div class="aria-orbit"></div>';
+    visual.prepend(globe);
+
+    [
+      {cls:"one",text:"🌐 ارتباط جهانی"},
+      {cls:"two",text:"💎 تجربه‌ای ویژه"},
+      {cls:"three",text:"✨ ARIA COMMUNITY"}
+    ].forEach(item=>{
+      const chip=document.createElement("div");
+      chip.className="aria-social-chip "+item.cls;
+      chip.textContent=item.text;
+      visual.appendChild(chip);
+    });
+  }
+})();
+</script>
+<!-- پایان افزونه طراحی ترکیبی ARIA CHAT -->
+
+<style>
+a[href*="github.com"] {
+  display: none !important;
+}
+</style>
