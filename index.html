@@ -804,12 +804,28 @@ document.querySelectorAll("footer a").forEach(link => {
 a[href*="github.com"] {
   display: revert !important;
 }
+
+<style>
+/* حذف لینک GitHub از فوتر سایت ARIA CHAT */
+footer a[href*="github.com"],
+footer a[href*="github.io"],
+footer a[href*="github"] {
+  display: none !important;
+}
 </style>
 
 <script>
-document.querySelectorAll("footer a").forEach(link => {
-  if (link.textContent.trim().toLowerCase() === "github") {
-    link.style.display = "none";
+document.querySelectorAll('a').forEach(function(link) {
+  const text = link.textContent.trim().toLowerCase();
+  const href = (link.getAttribute('href') || '').toLowerCase();
+
+  if (
+    text === 'github' ||
+    href.includes('github.com') ||
+    href.includes('github.io')
+  ) {
+    link.remove();
   }
 });
 </script>
+
