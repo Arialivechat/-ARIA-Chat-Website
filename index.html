@@ -828,313 +828,208 @@ document.querySelectorAll('a').forEach(function(link) {
   }
 });
 </script>
-
-<!-- ========== ARIA AI LIVE CHAT ========== -->
-<style>
-#aria-live-ai {
-  position:fixed;
-  bottom:22px;
-  right:18px;
-  z-index:999999;
-  direction:rtl;
-  font-family:Tahoma,Arial,sans-serif;
-}
-#aria-ai-launch {
-  width:62px;height:62px;border:0;border-radius:50%;
-  background:linear-gradient(135deg,#00d9ff,#6555ff);
-  color:white;font-size:27px;cursor:pointer;
-  box-shadow:0 5px 25px #514cff66;
-}
-#aria-ai-panel {
-  display:none;
-  position:absolute;
-  bottom:76px;right:0;
-  width:min(360px,calc(100vw - 36px));
-  height:490px;max-height:70vh;
-  background:#101827;color:white;
-  border:1px solid #34445c;border-radius:20px;
-  overflow:hidden;
-  box-shadow:0 12px 45px #0008;
-}
-#aria-ai-panel.open {display:flex;flex-direction:column}
-#aria-ai-head {
-  padding:15px;background:linear-gradient(110deg,#087eaa,#5544bd);
-  display:flex;justify-content:space-between;align-items:center;
-}
-#aria-ai-head button {
-  background:transparent;border:0;color:white;
-  font-size:23px;cursor:pointer;
-}
-#aria-ai-status {font-size:11px;opacity:.85;margin-top:4px}
-#aria-ai-messages {
-  flex:1;overflow-y:auto;padding:13px;
-  display:flex;flex-direction:column;gap:11px;
-}
-.aria-ai-msg {
-  max-width:88%;padding:11px 13px;border-radius:14px;
-  font-size:13px;line-height:1.9;white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
-.aria-ai-user {align-self:flex-start;background:#254e82}
-.aria-ai-bot {align-self:flex-end;background:#263348}
-#aria-ai-input-area {
-  display:flex;gap:7px;padding:10px;
-  border-top:1px solid #34445c;
-}
-#aria-ai-input {
-  min-width:0;flex:1;resize:none;height:43px;
-  border-radius:12px;padding:10px;
-  background:#202d40;color:white;border:1px solid #40516a;
-  outline:none;font:13px Tahoma;
-}
-#aria-ai-send {
-  width:48px;border:0;border-radius:12px;
-  background:#087eaa;color:white;font-size:20px;
-  cursor:pointer;
-}
-#aria-ai-send:disabled {opacity:.5}
-#aria-ai-panel button {font-family:inherit}
-</style>
-
-<div id="aria-live-ai">
-  <button id="aria-ai-launch" aria-label="باز کردن ARIA AI">✦</button>
-
-  <div id="aria-ai-panel">
-    <div id="aria-ai-head">
-      <div>
-        <strong>✦ ARIA AI</strong>
-        <div id="aria-ai-status">دستیار هوشمند آریا</div>
-      </div>
-      <button id="aria-ai-close" aria-label="بستن">×</button>
-    </div>
-
-    <div id="aria-ai-messages">
-      <div class="aria-ai-msg aria-ai-bot">
-        سلام! من ARIA AI هستم 🌟
-        چه کمکی می‌توانم به تو بکنم؟
-      </div>
-    </div>
-
-    <div id="aria-ai-input-area">
-      <textarea id="aria-ai-input"
-        placeholder="پیامت را بنویس..."
-        maxlength="4000"></textarea>
-      <button id="aria-ai-send" aria-label="ارسال">➤</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(function(){
-  const API = "https://aria-ai-engine.arialivechat.workers.dev/chat";
-
-  const launch = document.getElementById("aria-ai-launch");
-  const panel = document.getElementById("aria-ai-panel");
-  const close = document.getElementById("aria-ai-close");
-  const messagesBox = document.getElementById("aria-ai-messages");
-  const input = document.getElementById("aria-ai-input");
-  const send = document.getElementById("aria-ai-send");
-  const status = document.getElementById("aria-ai-status");
-
-  if (!launch || !panel || !messagesBox || !input || !send) return;
-
-  let history = [];
-  let busy = false;
-
-  function addMessage(text, type) {
-    const div = document.createElement("div");
-    div.className = "aria-ai-msg aria-ai-" + type;
-    div.textContent = text;
-    messagesBox.appendChild(div);
-    messagesBox.scrollTop = messagesBox.scrollHeight;
-    return div;
-  }
-
-  launch.addEventListener("click", function(){
-    panel.classList.toggle("open");
-    if(panel.classList.contains("open")) input.focus();
-  });
-
-  close.addEventListener("click", function(){
-    panel.classList.remove("open");
-  });
-
-  async function sendMessage(){
-    const text = input.value.trim();
-
-    if (!text || busy) return;
-
-    busy = true;
-    send.disabled = true;
-    input.disabled = true;
-
-    addMessage(text, "user");
-    input.value = "";
-
-    history.push({role:"user",content:text});
-    history = history.slice(-10);
-
-    const waiting = addMessage("در حال فکر کردن... ✨", "bot");
-    status.textContent = "ARIA در حال پاسخ‌گویی است...";
-
-    try {
-      const response = await fetch(API, {
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({messages:history})
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success || !data.response) {
-        throw new Error(data.error || "خطا در دریافت پاسخ");
-      }
-
-      waiting.textContent = data.response;
-      history.push({role:"assistant",content:data.response});
-      history = history.slice(-10);
-      status.textContent = "متصل به ARIA AI ●";
-
-    } catch(error) {
-      waiting.textContent =
-        "متأسفانه ارتباط با هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کن.";
-      history.pop();
-      status.textContent = "خطا در اتصال";
-      console.error("ARIA AI:",error);
-
-    } finally {
-      busy = false;
-      send.disabled = false;
-      input.disabled = false;
-      input.focus();
-      messagesBox.scrollTop = messagesBox.scrollHeight;
-    }
-  }
-
-  send.addEventListener("click",sendMessage);
-
-  input.addEventListener("keydown",function(e){
-    if(e.key === "Enter" && !e.shiftKey){
-      e.preventDefault();
-      sendMessage();
-    }
-  });
-
-  status.textContent = "آماده گفتگو با ARIA AI";
-})();
-</script>
-<!-- ========== END ARIA AI LIVE CHAT ========== -->
-
+<!-- ========== ARIA CHAT CLEAN ADDITIONS ========== -->
 
 <style>
-/* نمایش مجدد لینک‌های دانلود رسمی ARIA */
-a[href*="github.com"][href*="/releases/download/"] {
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
+/* ---------- ARIA AI ---------- */
+#aria-ai-v2 {
+  position: fixed;
+  right: 20px;
+  bottom: 22px;
+  z-index: 2147483000;
+  direction: rtl;
+  font-family: Tahoma, Arial, sans-serif;
 }
 
-/* مخفی‌کردن فقط لینک GitHub در فوتر */
-footer a[href*="github.com"] {
+#aria-ai-v2-btn {
+  width: 64px;
+  height: 64px;
+  border: 0;
+  border-radius: 50%;
+  color: white;
+  font-size: 29px;
+  cursor: pointer;
+  background: linear-gradient(135deg,#00d9ff,#654cff);
+  box-shadow: 0 5px 25px #397cff88;
+}
+
+#aria-ai-v2-window {
+  display: none;
+  position: absolute;
+  right: 0;
+  bottom: 76px;
+  width: min(370px,calc(100vw - 40px));
+  height: min(530px,70vh);
+  background: #101c30;
+  color: white;
+  border: 1px solid #31516c;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 12px 45px #0009;
+}
+
+#aria-ai-v2-window.active {
+  display: flex;
+  flex-direction: column;
+}
+
+#aria-ai-v2-header {
+  padding: 15px;
+  background: linear-gradient(120deg,#087eaa,#5544bd);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#aria-ai-v2-header button {
+  background: none;
+  border: 0;
+  color: white;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+#aria-ai-v2-status {
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+#aria-ai-v2-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aria-ai-v2-msg {
+  max-width: 88%;
+  padding: 11px 13px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.aria-ai-v2-user {
+  align-self: flex-start;
+  background: #24558b;
+}
+
+.aria-ai-v2-bot {
+  align-self: flex-end;
+  background: #293b52;
+}
+
+#aria-ai-v2-form {
+  display: flex;
+  gap: 7px;
+  padding: 10px;
+  border-top: 1px solid #34445c;
+}
+
+#aria-ai-v2-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  resize: none;
+  border-radius: 12px;
+  padding: 10px;
+  background: #202d40;
+  color: white;
+  border: 1px solid #40516a;
+  font: 13px Tahoma;
+  outline: none;
+}
+
+#aria-ai-v2-send {
+  width: 48px;
+  border: 0;
+  border-radius: 12px;
+  color: white;
+  background: #087eaa;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+#aria-ai-v2-send:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* ---------- DOWNLOAD BUTTON ---------- */
+#aria-download-restore {
+  position: fixed;
+  left: 18px;
+  bottom: 25px;
+  z-index: 999990;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: linear-gradient(120deg,#00c9e8,#4265ff);
+  color: white !important;
+  text-decoration: none !important;
+  font-family: Tahoma,Arial,sans-serif;
+  font-size: 14px;
+  font-weight: bold;
+  box-shadow: 0 5px 25px #168cff66;
+}
+
+/* ---------- FOOTER ONLY ---------- */
+footer a[href*="github.com"]:not([href*="/releases/download/"]) {
   display: none !important;
 }
-</style>
 
-<!-- ARIA AI FIX - VERSION 2 -->
-<style>
-#aria-ai-v2 {
-  position:fixed;
-  right:20px;
-  bottom:22px;
-  z-index:2147483000;
-  direction:rtl;
-  font-family:Tahoma,Arial,sans-serif;
+@media(max-width:480px) {
+  #aria-download-restore {
+    left: 12px;
+    bottom: 15px;
+    padding: 12px 14px;
+    font-size: 12px;
+  }
+
+  #aria-ai-v2 {
+    right: 12px;
+    bottom: 15px;
+  }
 }
-#aria-ai-v2-btn {
-  width:68px;height:68px;border:0;border-radius:50%;
-  color:white;font-size:30px;cursor:pointer;
-  background:linear-gradient(135deg,#00d9ff,#654cff);
-  box-shadow:0 5px 25px #397cff88;
-}
-#aria-ai-v2-window {
-  display:none;
-  position:absolute;
-  right:0;bottom:80px;
-  width:min(370px,calc(100vw - 40px));
-  height:min(540px,70vh);
-  background:#101c30;color:#fff;
-  border:1px solid #31516c;border-radius:20px;
-  overflow:hidden;
-  box-shadow:0 12px 45px #0009;
-}
-#aria-ai-v2-window.active {
-  display:flex;
-  flex-direction:column;
-}
-#aria-ai-v2-header {
-  padding:15px;
-  background:linear-gradient(120deg,#087eaa,#5544bd);
-  display:flex;align-items:center;justify-content:space-between;
-}
-#aria-ai-v2-header button {
-  background:none;border:0;color:white;font-size:25px;
-  cursor:pointer;
-}
-#aria-ai-v2-status {font-size:11px;margin-top:5px}
-#aria-ai-v2-messages {
-  flex:1;overflow-y:auto;padding:13px;
-  display:flex;flex-direction:column;gap:12px;
-}
-.aria-ai-v2-msg {
-  max-width:88%;padding:11px 13px;border-radius:14px;
-  font-size:13px;line-height:1.9;
-  white-space:pre-wrap;overflow-wrap:anywhere;
-}
-.aria-ai-v2-user {align-self:flex-start;background:#24558b}
-.aria-ai-v2-bot {align-self:flex-end;background:#293b52}
-#aria-ai-v2-form {
-  display:flex;gap:7px;padding:10px;
-  border-top:1px solid #34445c;
-}
-#aria-ai-v2-input {
-  flex:1;min-width:0;height:44px;
-  resize:none;border-radius:12px;padding:10px;
-  background:#202d40;color:white;border:1px solid #40516a;
-  font:13px Tahoma;outline:none;
-}
-#aria-ai-v2-send {
-  width:48px;border:0;border-radius:12px;
-  color:white;background:#087eaa;font-size:21px;
-}
-#aria-ai-v2-send:disabled {opacity:.5}
 </style>
 
 <script>
-(function(){
-  // حذف نسخه قبلی دستیار، بدون تغییر سایر قسمت‌های سایت
+(function() {
+  "use strict";
+
+  /* حذف فقط نسخه‌های قدیمی دستیار */
   document.getElementById("aria-live-ai")?.remove();
   document.getElementById("aria-ai-v2")?.remove();
 
-  const root=document.createElement("div");
-  root.id="aria-ai-v2";
+  /* ساخت دستیار جدید */
+  const root = document.createElement("div");
+  root.id = "aria-ai-v2";
 
-  root.innerHTML=`
+  root.innerHTML = `
     <button id="aria-ai-v2-btn" aria-label="باز کردن ARIA AI">✦</button>
+
     <section id="aria-ai-v2-window">
       <header id="aria-ai-v2-header">
         <div>
           <strong>✦ ARIA AI</strong>
           <div id="aria-ai-v2-status">دستیار هوشمند آریا</div>
         </div>
-        <button id="aria-ai-v2-close" aria-label="بستن">×</button>
+        <button id="aria-ai-v2-close" type="button" aria-label="بستن">×</button>
       </header>
+
       <div id="aria-ai-v2-messages">
         <div class="aria-ai-v2-msg aria-ai-v2-bot">
           سلام! من ARIA AI هستم 🌟
           آماده‌ام به سؤالاتت پاسخ بدهم.
         </div>
       </div>
+
       <form id="aria-ai-v2-form">
         <textarea id="aria-ai-v2-input"
           placeholder="پیامت را بنویس..."
@@ -1146,162 +1041,110 @@ footer a[href*="github.com"] {
 
   document.body.appendChild(root);
 
-  const $=id=>document.getElementById(id);
-  const panel=$("aria-ai-v2-window");
-  const messages=$("aria-ai-v2-messages");
-  const input=$("aria-ai-v2-input");
-  const send=$("aria-ai-v2-send");
-  const status=$("aria-ai-v2-status");
+  const $ = id => document.getElementById(id);
+  const panel = $("aria-ai-v2-window");
+  const messages = $("aria-ai-v2-messages");
+  const input = $("aria-ai-v2-input");
+  const send = $("aria-ai-v2-send");
+  const status = $("aria-ai-v2-status");
 
-  const API="https://aria-ai-engine.arialivechat.workers.dev/chat";
-  let history=[];
-  let busy=false;
+  const API = "https://aria-ai-engine.arialivechat.workers.dev/chat";
 
-  $("aria-ai-v2-btn").onclick=()=>{
+  let history = [];
+  let busy = false;
+
+  $("aria-ai-v2-btn").addEventListener("click", () => {
     panel.classList.toggle("active");
-    if(panel.classList.contains("active")) input.focus();
-  };
+    if (panel.classList.contains("active")) input.focus();
+  });
 
-  $("aria-ai-v2-close").onclick=()=>{
+  $("aria-ai-v2-close").addEventListener("click", () => {
     panel.classList.remove("active");
-  };
+  });
 
-  function addMessage(text,type){
-    const div=document.createElement("div");
-    div.className="aria-ai-v2-msg aria-ai-v2-"+type;
-    div.textContent=text;
+  function addMessage(text, type) {
+    const div = document.createElement("div");
+    div.className = "aria-ai-v2-msg aria-ai-v2-" + type;
+    div.textContent = text;
     messages.appendChild(div);
-    messages.scrollTop=messages.scrollHeight;
+    messages.scrollTop = messages.scrollHeight;
     return div;
   }
 
-  $("aria-ai-v2-form").addEventListener("submit",async e=>{
-    e.preventDefault();
+  $("aria-ai-v2-form").addEventListener("submit", async event => {
+    event.preventDefault();
 
-    const text=input.value.trim();
-    if(!text||busy)return;
+    const text = input.value.trim();
+    if (!text || busy) return;
 
-    busy=true;
-    send.disabled=true;
-    input.disabled=true;
+    busy = true;
+    send.disabled = true;
+    input.disabled = true;
 
-    addMessage(text,"user");
-    input.value="";
-    history.push({role:"user",content:text});
-    history=history.slice(-10);
+    addMessage(text, "user");
+    input.value = "";
 
-    const waiting=addMessage("ARIA در حال فکر کردن است... ✨","bot");
-    status.textContent="در حال ارتباط با هوش مصنوعی...";
+    history.push({role: "user", content: text});
+    history = history.slice(-10);
 
-    try{
-      const response=await fetch(API,{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({messages:history})
+    const waiting = addMessage("ARIA در حال فکر کردن است... ✨", "bot");
+    status.textContent = "در حال ارتباط با هوش مصنوعی...";
+
+    try {
+      const response = await fetch(API, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({messages: history})
       });
 
-      const data=await response.json();
+      const data = await response.json();
 
-      if(!response.ok||!data.success||!data.response){
-        throw new Error(data.error||"پاسخ دریافت نشد");
+      if (!response.ok || !data.success || !data.response) {
+        throw new Error(data.error || "پاسخ دریافت نشد");
       }
 
-      waiting.textContent=data.response;
-      history.push({role:"assistant",content:data.response});
-      history=history.slice(-10);
-      status.textContent="متصل به ARIA AI ●";
+      waiting.textContent = data.response;
 
-    }catch(error){
-      waiting.textContent=
+      history.push({
+        role: "assistant",
+        content: data.response
+      });
+
+      history = history.slice(-10);
+      status.textContent = "متصل به ARIA AI ●";
+
+    } catch(error) {
+      waiting.textContent =
         "ارتباط با هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کن.";
-      history.pop();
-      status.textContent="خطا در اتصال";
-      console.error("ARIA AI error:",error);
 
-    }finally{
-      busy=false;
-      send.disabled=false;
-      input.disabled=false;
+      history.pop();
+      status.textContent = "خطا در اتصال";
+      console.error("ARIA AI:", error);
+
+    } finally {
+      busy = false;
+      send.disabled = false;
+      input.disabled = false;
       input.focus();
-      messages.scrollTop=messages.scrollHeight;
+      messages.scrollTop = messages.scrollHeight;
     }
   });
 
-  status.textContent="آماده گفتگو با ARIA AI";
-})();
-</script>
-<!-- END ARIA AI FIX -->
+  status.textContent = "آماده گفتگو با ARIA AI";
 
-<style>
-/* نمایش مجدد لینک‌های دانلود رسمی ARIA */
-a[href*="github.com"][href*="/releases/download/"] {
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-}
+  /* ---------- OFFICIAL DOWNLOAD BUTTON ---------- */
+  if (!document.getElementById("aria-download-restore")) {
+    const btn = document.createElement("a");
 
-/* مخفی‌کردن فقط لینک GitHub در فوتر */
-footer a[href*="github.com"] {
-  display: none !important;
-}
-</style>
-<style>
-a[href*="github.com"] {
-  display: revert !important;
-}
-</style>
+    btn.id = "aria-download-restore";
+    btn.href = "https://github.com/Arialivechat/arialivechat.github.io/releases/download/v1.0.21/aria-chat-1.0.21.apk";
+    btn.textContent = "⬇️ دانلود رسمی ARIA Chat";
+    btn.setAttribute("aria-label", "دانلود برنامه ARIA Chat");
 
-<script>
-document.querySelectorAll("footer a").forEach(link => {
-  if (link.textContent.trim().toLowerCase() === "github") {
-    link.style.display = "none";
+    document.body.appendChild(btn);
   }
-});
-</script>
-<!-- RESTORE ARIA CHAT DOWNLOAD -->
-<style>
-/* نمایش مجدد لینک‌های دانلود */
-a[href*="releases/download"] {
-  display:flex !important;
-  visibility:visible !important;
-  opacity:1 !important;
-  pointer-events:auto !important;
-}
 
-/* دکمه دانلود شناور */
-#aria-download-restore {
-  position:fixed;
-  left:18px;
-  bottom:25px;
-  z-index:999990;
-  display:flex;
-  align-items:center;
-  gap:9px;
-  padding:15px 20px;
-  border-radius:16px;
-  background:linear-gradient(120deg,#00c9e8,#4265ff);
-  color:white !important;
-  text-decoration:none !important;
-  font-family:Tahoma,Arial,sans-serif;
-  font-size:14px;
-  font-weight:bold;
-  box-shadow:0 5px 25px #168cff66;
-}
-</style>
-
-<script>
-(function(){
-  if(document.getElementById("aria-download-restore")) return;
-
-  const btn=document.createElement("a");
-  btn.id="aria-download-restore";
-  btn.href="https://github.com/Arialivechat/arialivechat.github.io/releases/download/v1.0.21/aria-chat-1.0.21.apk";
-  btn.innerHTML="⬇️ دانلود رسمی ARIA Chat";
-  btn.setAttribute("aria-label","دانلود برنامه ARIA Chat");
-  btn.setAttribute("download","");
-  document.body.appendChild(btn);
 })();
 </script>
-<!-- END RESTORE DOWNLOAD -->
 
+<!-- ========== END ARIA CHAT CLEAN ADDITIONS ========== -->
