@@ -508,3 +508,295 @@ document.querySelectorAll("footer a").forEach(link => {
   }
 });
 </script>
+
+<!-- ========== ARIA AI START ========== -->
+<style>
+#aria-ai-widget {
+  --ai:#16c5df;
+  --bg:#071525;
+  --panel:#10283d;
+  font-family:inherit;
+  direction:rtl;
+  position:relative;
+  z-index:9999;
+}
+#aria-ai-widget * {box-sizing:border-box}
+#aria-ai-launch {
+  position:fixed;
+  bottom:22px;
+  left:18px;
+  border:1px solid #35cce9;
+  background:linear-gradient(135deg,#087eaa,#123b62);
+  color:white;
+  border-radius:40px;
+  padding:13px 20px;
+  font-size:15px;
+  font-weight:bold;
+  box-shadow:0 5px 25px #00bce555;
+  cursor:pointer;
+}
+#aria-ai-panel {
+  display:none;
+  position:fixed;
+  bottom:85px;
+  left:12px;
+  width:min(390px,calc(100vw - 24px));
+  height:min(570px,75vh);
+  background:var(--bg);
+  color:white;
+  border:1px solid #247a9b;
+  border-radius:22px;
+  overflow:hidden;
+  box-shadow:0 10px 45px #000a;
+  flex-direction:column;
+}
+#aria-ai-panel.open {display:flex}
+.aria-ai-head {
+  padding:15px;
+  background:linear-gradient(120deg,#07516d,#102b48);
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.aria-ai-logo {
+  width:42px;height:42px;
+  border-radius:14px;
+  display:grid;place-items:center;
+  background:#087eaa;
+  font-size:22px;
+}
+.aria-ai-head-info {flex:1}
+.aria-ai-head-info strong {font-size:16px}
+.aria-ai-head-info small {
+  display:block;color:#9beaff;margin-top:4px;
+}
+.aria-ai-close {
+  background:transparent;color:white;
+  border:0;font-size:25px;cursor:pointer;
+}
+.aria-ai-quota {
+  display:flex;justify-content:space-around;
+  padding:10px 5px;
+  background:#0c2032;
+  color:#b9e8f4;font-size:12px;
+  border-bottom:1px solid #25465b;
+}
+.aria-ai-messages {
+  flex:1;overflow-y:auto;
+  padding:14px;display:flex;
+  flex-direction:column;gap:12px;
+}
+.aria-ai-msg {
+  max-width:88%;padding:12px 14px;
+  border-radius:16px;font-size:14px;
+  line-height:1.9;white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.aria-ai-bot {
+  align-self:flex-start;
+  background:#18344b;
+  border-bottom-right-radius:4px;
+}
+.aria-ai-user {
+  align-self:flex-end;
+  background:linear-gradient(120deg,#087d9e,#1769b4);
+  border-bottom-left-radius:4px;
+}
+.aria-ai-tools {
+  display:flex;gap:8px;padding:8px 12px;
+}
+.aria-ai-tools button {
+  flex:1;background:#15334a;
+  color:#b8eafa;border:1px solid #24516a;
+  padding:9px 5px;border-radius:12px;
+  font-size:12px;cursor:pointer;
+}
+.aria-ai-input-area {
+  padding:10px;display:flex;gap:7px;
+  background:#0d2032;
+  border-top:1px solid #25465b;
+}
+#aria-ai-input {
+  min-width:0;flex:1;
+  background:#193349;color:white;
+  border:1px solid #31546c;
+  border-radius:14px;padding:12px;
+  font:inherit;font-size:14px;
+  outline:none;
+}
+#aria-ai-send {
+  width:45px;border:0;border-radius:13px;
+  color:white;background:#078db4;
+  font-size:20px;cursor:pointer;
+}
+#aria-ai-send:disabled {opacity:.5}
+.aria-ai-note {
+  padding:5px 10px 9px;
+  text-align:center;color:#7895a9;
+  background:#0d2032;font-size:10px;
+}
+@media(max-width:480px) {
+  #aria-ai-panel {
+    bottom:78px;
+    height: min(570px,75dvh);
+  }
+}
+</style>
+
+<div id="aria-ai-widget">
+  <button id="aria-ai-launch">🤖 ARIA AI</button>
+
+  <section id="aria-ai-panel">
+    <header class="aria-ai-head">
+      <div class="aria-ai-logo">✦</div>
+      <div class="aria-ai-head-info">
+        <strong>ARIA AI</strong>
+        <small>دستیار هوشمند آریا</small>
+      </div>
+      <button class="aria-ai-close" id="aria-ai-close">×</button>
+    </header>
+
+    <div class="aria-ai-quota">
+      <span>💬 پیام: <b id="aria-ai-msg-count">۲۰</b></span>
+      <span>🎨 تصویر: <b id="aria-ai-img-count">۲</b></span>
+    </div>
+
+    <div class="aria-ai-messages" id="aria-ai-messages">
+      <div class="aria-ai-msg aria-ai-bot">
+        سلام! 👋 به ARIA AI خوش اومدی.
+
+        من دستیار هوشمند آریا هستم.
+        می‌تونم در نوشتن، ترجمه و پاسخ به سؤالات کمکت کنم. ✨
+      </div>
+    </div>
+
+    <div class="aria-ai-tools">
+      <button id="aria-ai-image">🎨 ساخت تصویر</button>
+      <button id="aria-ai-download">📲 دانلود آریا چت</button>
+    </div>
+
+    <div class="aria-ai-input-area">
+      <input id="aria-ai-input"
+        type="text"
+        placeholder="پیامت رو بنویس..."
+        autocomplete="off">
+      <button id="aria-ai-send">➤</button>
+    </div>
+
+    <div class="aria-ai-note">
+      ARIA AI • دستیار هوشمند آریا چت
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const root=document.getElementById('aria-ai-widget');
+  if(!root || root.dataset.ready) return;
+  root.dataset.ready='1';
+
+  // آدرس API پس از راه‌اندازی سرور اینجا قرار می‌گیرد
+  const API_URL='';
+
+  const panel=root.querySelector('#aria-ai-panel');
+  const messages=root.querySelector('#aria-ai-messages');
+  const input=root.querySelector('#aria-ai-input');
+  const send=root.querySelector('#aria-ai-send');
+
+  const today=new Date().toISOString().slice(0,10);
+  let quota;
+  try {
+    quota=JSON.parse(localStorage.getItem('aria_ai_quota')||'null');
+  } catch(e) {quota=null;}
+
+  if(!quota || quota.date!==today) {
+    quota={date:today,messages:20,images:2};
+  }
+
+  function save(){
+    localStorage.setItem('aria_ai_quota',JSON.stringify(quota));
+    root.querySelector('#aria-ai-msg-count').textContent=quota.messages;
+    root.querySelector('#aria-ai-img-count').textContent=quota.images;
+  }
+  save();
+
+  function addMessage(text,type){
+    const div=document.createElement('div');
+    div.className='aria-ai-msg '+(
+      type==='user'?'aria-ai-user':'aria-ai-bot'
+    );
+    div.textContent=text;
+    messages.appendChild(div);
+    messages.scrollTop=messages.scrollHeight;
+  }
+
+  root.querySelector('#aria-ai-launch').onclick=()=>{
+    panel.classList.toggle('open');
+  };
+  root.querySelector('#aria-ai-close').onclick=()=>{
+    panel.classList.remove('open');
+  };
+
+  async function sendMessage(){
+    const text=input.value.trim();
+    if(!text || send.disabled) return;
+
+    if(quota.messages<=0){
+      addMessage('سهمیه پیام امروزت تموم شده. فردا دوباره شارژ می‌شه. ❤️','bot');
+      return;
+    }
+
+    if(!API_URL){
+      addMessage('اتصال موتور هوش مصنوعی هنوز راه‌اندازی نشده است. به‌زودی ARIA AI فعال می‌شود! ❤️','bot');
+      return;
+    }
+
+    addMessage(text,'user');
+    input.value='';
+    quota.messages--;
+    save();
+    send.disabled=true;
+
+    const loading=document.createElement('div');
+    loading.className='aria-ai-msg aria-ai-bot';
+    loading.textContent='در حال فکر کردن...';
+    messages.appendChild(loading);
+
+    try{
+      const response=await fetch(API_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message:text})
+      });
+
+      if(!response.ok) throw new Error('API error');
+      const data=await response.json();
+
+      loading.textContent=data.reply || 'پاسخی دریافت نشد.';
+    }catch(error){
+      loading.textContent='ارتباط با هوش مصنوعی برقرار نشد. لطفاً بعداً دوباره تلاش کن.';
+    }
+
+    send.disabled=false;
+    messages.scrollTop=messages.scrollHeight;
+  }
+
+  send.onclick=sendMessage;
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Enter') sendMessage();
+  });
+
+  root.querySelector('#aria-ai-image').onclick=()=>{
+    if(quota.images<=0){
+      addMessage('سهمیه ساخت تصویر امروزت تموم شده. فردا دوباره شارژ می‌شه. ❤️','bot');
+    }else{
+      addMessage('سرویس تولید تصویر هنوز به ARIA AI متصل نشده است.','bot');
+    }
+  };
+
+  root.querySelector('#aria-ai-download').onclick=()=>{
+    window.open('https://arialivechat.github.io/','_blank');
+  };
+})();
+</script>
+<!-- ========== ARIA AI END ========== -->
