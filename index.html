@@ -1259,3 +1259,49 @@ document.querySelectorAll("footer a").forEach(link => {
   }
 });
 </script>
+<!-- RESTORE ARIA CHAT DOWNLOAD -->
+<style>
+/* نمایش مجدد لینک‌های دانلود */
+a[href*="releases/download"] {
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  pointer-events:auto !important;
+}
+
+/* دکمه دانلود شناور */
+#aria-download-restore {
+  position:fixed;
+  left:18px;
+  bottom:25px;
+  z-index:999990;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:15px 20px;
+  border-radius:16px;
+  background:linear-gradient(120deg,#00c9e8,#4265ff);
+  color:white !important;
+  text-decoration:none !important;
+  font-family:Tahoma,Arial,sans-serif;
+  font-size:14px;
+  font-weight:bold;
+  box-shadow:0 5px 25px #168cff66;
+}
+</style>
+
+<script>
+(function(){
+  if(document.getElementById("aria-download-restore")) return;
+
+  const btn=document.createElement("a");
+  btn.id="aria-download-restore";
+  btn.href="https://github.com/Arialivechat/arialivechat.github.io/releases/download/v1.0.21/aria-chat-1.0.21.apk";
+  btn.innerHTML="⬇️ دانلود رسمی ARIA Chat";
+  btn.setAttribute("aria-label","دانلود برنامه ARIA Chat");
+  btn.setAttribute("download","");
+  document.body.appendChild(btn);
+})();
+</script>
+<!-- END RESTORE DOWNLOAD -->
+
