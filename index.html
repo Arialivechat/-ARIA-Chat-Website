@@ -1231,3 +1231,18 @@ footer a[href*="github.com"] {
 })();
 </script>
 <!-- END ARIA AI FIX -->
+
+<style>
+/* نمایش مجدد لینک‌های دانلود رسمی ARIA */
+a[href*="github.com"][href*="/releases/download/"] {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* مخفی‌کردن فقط لینک GitHub در فوتر */
+footer a[href*="github.com"] {
+  display: none !important;
+}
+</style>
