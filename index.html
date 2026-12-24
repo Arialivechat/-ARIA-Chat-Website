@@ -1246,3 +1246,16 @@ footer a[href*="github.com"] {
   display: none !important;
 }
 </style>
+<style>
+a[href*="github.com"] {
+  display: revert !important;
+}
+</style>
+
+<script>
+document.querySelectorAll("footer a").forEach(link => {
+  if (link.textContent.trim().toLowerCase() === "github") {
+    link.style.display = "none";
+  }
+});
+</script>
