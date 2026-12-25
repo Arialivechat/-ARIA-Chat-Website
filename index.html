@@ -1445,3 +1445,103 @@ footer a[href*="github.com"]:not([href*="/releases/download/"]) {
 </script>
 
 <!-- ========== END ARIA CHAT CLEAN ADDITIONS ========== -->
+
+<!-- ARIA AI IMAGE GENERATION ADDON -->
+<script>
+(function () {
+  const root = document.getElementById("aria-ai-widget");
+  if (!root || root.dataset.imageAddon === "1") return;
+  root.dataset.imageAddon = "1";
+
+  const button = root.querySelector("#aria-ai-image");
+  const messages = root.querySelector("#aria-ai-messages");
+  const counter = root.querySelector("#aria-ai-img-count");
+
+  if (!button || !messages) return;
+
+  const originalButton = button.cloneNode(true);
+  button.replaceWith(originalButton);
+
+  function addMessage(text) {
+    const div = document.createElement("div");
+    div.className = "aria-ai-msg aria-ai-bot";
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+    return div;
+  }
+
+  originalButton.addEventListener("click", async function () {
+    const remaining = Number(counter?.textContent || 0);
+
+    if (remaining <= 0) {
+      addMessage("سهمیه ساخت تصویر امروز تمام شده است. ❤️");
+      return;
+    }
+
+    const prompt = window.prompt("چه تصویری برایت بسازم؟");
+    if (!prompt || !prompt.trim()) return;
+
+    originalButton.disabled = true;
+
+    const waiting = addMessage("در حال ساخت تصویر با ARIA AI... 🎨");
+
+    try {
+      const response = await fetch(
+        "https://aria-ai-engine.arialivechat.workers.dev/generate",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            prompt: prompt.trim()
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success || !data.image) {
+        throw new Error(data.message || data.error || "خطا در ساخت تصویر");
+      }
+
+      waiting.textContent = "تصویر ساخته شد! ✨";
+
+      const image = document.createElement("img");
+      image.src = data.image;
+      image.alt = "تصویر ساخته شده توسط ARIA AI";
+      image.style.cssText =
+        "display:block;width:100%;height:auto;border-radius:14px;margin-top:10px";
+
+      waiting.appendChild(image);
+
+      const next = Math.max(0, remaining - 1);
+
+      if (counter) counter.textContent = String(next);
+
+      try {
+        const quota = JSON.parse(
+          localStorage.getItem("aria_ai_quota") || "{}"
+        );
+
+        if (quota.date === new Date().toLocaleDateString("en-CA")) {
+          quota.images = next;
+          localStorage.setItem("aria_ai_quota", JSON.stringify(quota));
+        }
+      } catch (e) {}
+
+    } catch (error) {
+      waiting.textContent =
+        "متأسفانه تصویر ساخته نشد: " + error.message;
+
+      console.error("ARIA image generation:", error);
+
+    } finally {
+      originalButton.disabled = false;
+      messages.scrollTop = messages.scrollHeight;
+    }
+  });
+})();
+</script>
+<!-- END ARIA AI IMAGE ADDON -->
